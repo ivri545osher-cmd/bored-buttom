@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>משעמם לי! 🎲</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:linear-gradient(160deg,#1e1b4b,#7c3aed 55%,#ec4899);color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .card{background:rgba(255,255,255,.12);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.25);border-radius:28px;padding:32px 26px;max-width:560px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+  h1{font-size:2.6rem;margin:.1em 0}
+  p.sub{opacity:.9;margin-top:0}
+  .big{background:#facc15;color:#1e1b4b;border:0;border-radius:999px;padding:18px 38px;font-size:1.5rem;font-weight:800;cursor:pointer;box-shadow:0 10px 0 #b45309;transition:transform .1s}
+  .big:active{transform:translateY(6px);box-shadow:0 4px 0 #b45309}
+  .q{font-size:1.35rem;font-weight:700;margin:18px 0 14px}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .opt{background:#fff;color:#1e1b4b;border:0;border-radius:18px;padding:16px 10px;font-size:1.05rem;font-weight:700;cursor:pointer}
+  .opt:hover{background:#fef9c3}
+  .progress{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-bottom:8px}
+  .bar{height:100%;background:#facc15;width:0;transition:width .3s}
+  .idea{font-size:1.7rem;font-weight:800;line-height:1.35;margin:16px 0 8px}
+  .detail{opacity:.92;line-height:1.6}
+  .tag{display:inline-block;background:rgba(255,255,255,.2);border-radius:99px;padding:4px 14px;font-size:.9rem}
+  .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+  .ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.6);border-radius:999px;padding:12px 22px;font-weight:700;cursor:pointer;font-size:1rem}
+  .hidden{display:none}
+  .dice{font-size:3.4rem;display:block;animation:wiggle 1.6s ease-in-out infinite}
+  @keyframes wiggle{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) scale(1.08)}}
+  small{opacity:.75;display:block;margin-top:18px}
+</style>
+</head>
+<body>
+<main class="card">
+  <section id="home">
+    <span class="dice">🎲</span>
+    <h1>משעמם לי!</h1>
+    <p class="sub">לוחצים על הכפתור, עונים על כמה שאלות קצרות,<br>ומקבלים רעיון למשהו כיף לעשות.</p>
+    <button class="big" onclick="start()">משעמם לי, תצילו אותי! 🆘</button>
+    <small>בלי הרשמה, בלי פרסומות — רק רעיונות.</small>
+  </section>
+
+  <section id="quiz" class="hidden">
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="q" id="question"></div>
+    <div class="opts" id="options"></div>
+  </section>
+
+  <section id="result" class="hidden">
+    <span class="tag" id="tag"></span>
+    <div class="idea" id="idea"></div>
+    <p class="detail" id="detail"></p>
+    <div class="row">
+      <button class="big" onclick="another()">עוד רעיון 🎲</button>
+      <button class="ghost" onclick="start()">מההתחלה</button>
+    </div>
+  </section>
+</main>
+
+<script>
+const QUESTIONS = [
+  {key:"energy", q:"כמה אנרגיה יש לך עכשיו?", opts:[
+    ["😴","בא לי רגוע","calm"],["⚡","מלא אנרגיה!","active"],
+    ["🧠","בא לי לחשוב","brain"],["🎨","בא לי ליצור","creative"]]},
+  {key:"who", q:"עם מי אתה?", opts:[
+    ["🙋","לבד","solo"],["👯","עם חברים","friends"],
+    ["👨‍👩‍👧","עם המשפחה","family"],["🐶","עם חיית מחמד","pet"]]},
+  {key:"where", q:"איפה בא לך להיות?", opts:[
+    ["🏠","בבית","home"],["🌳","בחוץ","outside"],
+    ["📱","בטלפון / מחשב","screen"],["🚶","לצאת לטייל","walk"]]},
+  {key:"time", q:"כמה זמן יש לך?", opts:[
+    ["⏱️","5 דקות","short"],["🕐","חצי שעה","medium"],
+    ["🌆","כל הערב","long"],["🤷","לא משנה","any"]]}
+];
+
+// [title, detail, tags]
+const IDEAS = [
+  ["למדו את עצמכם לקפל אוריגמי","חפשו סרטון של עגור או צפרדע קופצת ונסו עד שזה מצליח. הראשון תמיד מכוער — זה חלק מהכיף.",["calm","creative","solo","home","medium"]],
+  ["צאו לצלם 10 תמונות בצבע אחד","בחרו צבע, וצאו למצוא 10 דברים בצבע הזה. בסוף עשו מהם קולאז'.",["active","creative","outside","walk","medium","solo","friends"]],
+  ["בנו מבצר מכריות ושמיכות","כן, גם בגיל שלכם. קחו פנס, חטיף וספר — ואתם מסודרים לשעה.",["calm","home","family","friends","long","creative"]],
+  ["אתגר 5 דקות: כמה מילים מאות אחת?","בחרו אות וכתבו כמה שיותר מילים שמתחילות בה ב־5 דקות. שיא אישי חדש?",["brain","solo","home","short","screen"]],
+  ["המציאו משחק קלפים חדש","קחו חפיסת קלפים והמציאו חוקים משלכם. תנו למשחק שם מגניב.",["creative","brain","friends","family","home","medium"]],
+  ["עשו אימון של שיר אחד","שימו שיר אהוב ורקדו / קפצו / עשו שכיבות סמיכה עד שהוא נגמר.",["active","solo","home","short"]],
+  ["כתבו מכתב לעצמכם בעוד שנה","מה אתם מקווים שיקרה? שמרו אותו במקום שתמצאו בעוד שנה.",["calm","brain","creative","solo","home","medium"]],
+  ["תחרות בישול: מה שיש במקרר","כל אחד מכין מנה מ־3 מרכיבים מהמקרר. השופט טועם ומכריע.",["creative","active","friends","family","home","long"]],
+  ["למדו 10 מילים בשפה חדשה","יפנית? איטלקית? שפת סימנים? 10 מילים היום, משפט שלם מחר.",["brain","solo","screen","medium","calm"]],
+  ["צאו להליכה בלי יעד","פנו שמאלה, ימינה, שמאלה — לאן שתגיעו, תגיעו. שימו לב ל־3 דברים שלא ראיתם קודם.",["active","walk","outside","solo","pet","medium"]],
+  ["ציירו בלי להרים את העט","ציירו את החדר, את החתול או את עצמכם — בקו אחד רצוף. מצחיק מובטח.",["creative","calm","solo","home","short"]],
+  ["חידון טריוויה משפחתי","כל אחד כותב 5 שאלות על עצמו, והאחרים מנחשים. מי מכיר את מי הכי טוב?",["brain","family","friends","home","medium"]],
+  ["סדרו פינה אחת בבית","רק פינה אחת. מגירה, מדף, שולחן. 15 דקות ואתם מרגישים כמו אנשים חדשים.",["calm","solo","home","medium"]],
+  ["למדו את חיית המחמד טריק חדש","'תן כיף', סיבוב, או להביא צעצוע. חטיפים קטנים, סבלנות גדולה.",["active","pet","home","outside","medium"]],
+  ["בנו את המגדל הכי גבוה שאפשר","ספרים, קופסאות, כוסות חד־פעמיות — מה שיש. מדדו, צלמו, ואז הפילו בדרמטיות.",["creative","active","friends","family","home","medium"]],
+  ["שחקו 'מה היית מעדיף'","להיות בלתי נראה או לעוף? לאכול רק פיצה או רק גלידה? ענו ונמקו ברצינות תהומית.",["brain","friends","family","home","screen","short"]],
+  ["צפו בשקיעה בלי טלפון","מצאו נקודה יפה, שבו, ופשוט תסתכלו. 10 דקות של שקט אמיתי.",["calm","outside","walk","solo","pet","short"]],
+  ["הכינו פלייליסט למצב רוח מומצא","'שירים לנסיעה לירח', 'מוזיקה לשטיפת כלים דרמטית' — אתם בוחרים.",["creative","calm","screen","solo","medium"]],
+  ["נסו לכתוב סיפור ב־6 מילים","המפורסם ביותר: 'למכירה: נעלי תינוק, מעולם לא ננעלו.' עכשיו תורכם.",["brain","creative","solo","home","short"]],
+  ["משחק חיפוש אוצר בבית","החביאו 5 חפצים וכתבו רמזים בחרוזים. מי מוצא ראשון?",["active","brain","family","friends","home","long"]],
+  ["למדו קסם קלפים אחד","סרטון אחד, 20 דקות תרגול, ואתם הקוסמים של הארוחה הבאה.",["brain","creative","solo","screen","medium"]],
+  ["עשו פיקניק על הרצפה","שמיכה, נשנושים, מוזיקה. בבית או בגינה — העיקר שזה פיקניק.",["calm","family","friends","home","outside","long"]],
+  ["אתגר צילום: העולם מהגובה של נמלה","צלמו 5 תמונות מגובה הרצפה. הכול נראה אחרת משם.",["creative","active","outside","home","solo","medium"]],
+  ["כתבו רשימת 'דברים שאני רוצה לנסות'","20 דברים, בלי לצנזר. אחד מהם אפשר להתחיל עוד היום.",["brain","calm","solo","home","short"]]
+];
+
+let step = 0, answers = {}, pool = [], lastIdea = -1;
+const $ = id => document.getElementById(id);
+function show(id){ ["home","quiz","result"].forEach(s => $(s).classList.toggle("hidden", s !== id)); }
+
+function start(){ step = 0; answers = {}; show("quiz"); renderQ(); }
+function renderQ(){
+  const q = QUESTIONS[step];
+  $("bar").style.width = (step / QUESTIONS.length * 100) + "%";
+  $("question").textContent = q.q;
+  $("options").innerHTML = "";
+  q.opts.forEach(([emoji,label,value]) => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = emoji + " " + label;
+    b.onclick = () => { answers[q.key] = value; step++; step < QUESTIONS.length ? renderQ() : finish(); };
+    $("options").appendChild(b);
+  });
+}
+function finish(){
+  const wanted = Object.values(answers).filter(v => v !== "any");
+  pool = IDEAS.map((idea,i) => ({i, score: idea[2].filter(t => wanted.includes(t)).length}))
+              .sort((a,b) => b.score - a.score);
+  const best = pool[0].score;
+  pool = pool.filter(p => p.score >= Math.max(1, best - 1)).map(p => p.i);
+  show("result"); another();
+}
+function another(){
+  let pick;
+  do { pick = pool[Math.floor(Math.random() * pool.length)]; }
+  while (pool.length > 1 && pick === lastIdea);
+  lastIdea = pick;
+  const [title, detail] = IDEAS[pick];
+  $("tag").textContent = "🎯 רעיון בשבילך";
+  $("idea").textContent = title;
+  $("detail").textContent = detail;
+}
+</script>
+</body>
+</html>
